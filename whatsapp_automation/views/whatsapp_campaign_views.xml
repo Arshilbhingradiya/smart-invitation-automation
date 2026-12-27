@@ -1,0 +1,611 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- =========================================================
+         CAMPAIGN LIST VIEW
+         ========================================================= -->
+
+    <record id="view_whatsapp_campaign_list" model="ir.ui.view">
+        <field name="name">whatsapp.automation.campaign.list</field>
+
+        <field name="model">whatsapp.automation.campaign</field>
+
+        <field name="arch" type="xml">
+
+            <list>
+
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="whatsapp_account_id"/>
+                <field name="state"/>
+
+                <field name="total_recipients"/>
+                <field name="sent_count"/>
+                <field name="failed_count"/>
+                <field name="pending_count"/>
+
+            </list>
+
+        </field>
+    </record>
+
+
+    <!-- =========================================================
+         CAMPAIGN FORM VIEW
+         ========================================================= -->
+
+    <record id="view_whatsapp_campaign_form" model="ir.ui.view">
+
+        <field name="name">whatsapp.automation.campaign.form</field>
+
+        <field name="model">whatsapp.automation.campaign</field>
+
+        <field name="arch" type="xml">
+
+            <form>
+
+                <!-- =================================================
+                     HEADER
+                     ================================================= -->
+
+                <header>
+
+                    <!-- Import CSV -->
+
+                    <button
+                        name="action_import_csv"
+                        type="object"
+                        string="Import CSV"
+                        class="oe_highlight"
+                        invisible="not csv_file"
+                    />
+
+                    <!-- Send Campaign -->
+
+                    <button
+                        name="action_send_campaign"
+                        type="object"
+                        string="Send Campaign"
+                        class="oe_highlight"
+                        invisible="state in ('sending', 'done')"
+                        confirm="Are you sure you want to send this campaign?"
+                    />
+                    <button name="action_pause_campaign" type="object" string="Stop Campaign" class="btn-secondary" invisible="state != 'sending'"/>
+                    <button name="action_resume_campaign" type="object" string="Resume Sending" class="oe_highlight" invisible="state != 'paused'"/>
+                    <button
+                        name="%(action_whatsapp_campaign_report)d"
+                        type="action"
+                        string="Download Report"
+                        class="btn-secondary"
+                        icon="fa-download"
+                    />
+
+                    <!-- Campaign Status -->
+
+                    <field
+                        name="state"
+                        widget="statusbar"
+                        statusbar_visible="draft,ready,sending,paused,done,failed"
+                    />
+
+                </header>
+
+
+                <!-- =================================================
+                     SHEET
+                     ================================================= -->
+
+                <sheet>
+
+                    <!-- =================================================
+                         CAMPAIGN INFORMATION
+                         ================================================= -->
+
+                    <group>
+
+                        <group>
+
+                            <field name="name"/>
+
+                            <field name="partner_id"/>
+
+                            <field name="whatsapp_account_id"/>
+
+                            <field name="delay_seconds"/>
+
+                        </group>
+
+
+                        <group>
+
+                            <field
+                                name="state"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="total_recipients"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="pending_count"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="sending_count"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="sent_count"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="failed_count"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="progress_percent"
+                                widget="progressbar"
+                                readonly="1"
+                            />
+
+                            <field
+                                name="progress_label"
+                                readonly="1"
+                            />
+
+                        </group>
+
+                    </group>
+
+
+                    <group string="Automatic Scheduling">
+                        <group>
+                            <field name="schedule_recipient_count"/>
+                            <field name="schedule_datetime"/>
+                        </group>
+                        <group>
+                            <button name="action_create_scheduled_batch" type="object" string="Create Automatic Batch" class="oe_highlight"/>
+                            <button name="action_open_manual_batch_wizard" type="object" string="Create Manual Batch" class="btn-secondary"/>
+                            <div class="o_form_label">
+                                Automatic: assign the next selected number of pending guests. Manual: choose specific unassigned guests.
+                                Create multiple batches with different dates and times.
+                            </div>
+                        </group>
+                    </group>
+
+                    <!-- =================================================
+                         NOTEBOOK
+                         ================================================= -->
+
+                    <notebook>
+
+
+                        <!-- =================================================
+                             MESSAGE
+                             ================================================= -->
+
+                        <page string="Message">
+
+                            <group>
+
+                                <field
+                                    name="message_template"
+                                    placeholder="Example: Hello {{name}}, your schedule is {{schedule}}"
+                                    widget="text"
+                                />
+
+                            </group>
+
+
+                            <div
+                                class="alert alert-info"
+                                role="alert"
+                            >
+
+                                <strong>
+                                    Available placeholders:
+                                </strong>
+
+                                <br/>
+
+                                <code>{{name}}</code>
+                                - Recipient name
+
+                                <br/>
+
+                                <code>{{phone}}</code>
+                                - Recipient phone
+
+                                <br/>
+
+                                Any additional CSV column can also be
+                                used as a placeholder.
+
+                                <br/>
+
+                                Example:
+
+                                <br/>
+
+                                <code>{{Event Date}}</code>
+
+                                <br/>
+
+                                <code>{{Venue}}</code>
+
+                                <br/>
+
+                                <code>{{Company}}</code>
+
+                            </div>
+
+                        </page>
+
+
+                        <!-- =================================================
+                             CSV
+                             ================================================= -->
+
+                        <page string="CSV">
+
+                            <group string="Upload CSV">
+
+                                <field
+                                    name="csv_file"
+                                    filename="csv_filename"
+                                />
+
+                                <field
+                                    name="csv_filename"
+                                    invisible="1"
+                                />
+
+                            </group>
+
+
+                            <group>
+
+                                <button
+                                    name="action_import_csv"
+                                    type="object"
+                                    string="Import CSV"
+                                    class="oe_highlight"
+                                    invisible="not csv_file"
+                                />
+
+                            </group>
+
+
+                            <div
+                                class="alert alert-info"
+                                role="alert"
+                            >
+
+                                <strong>
+                                    CSV Format
+                                </strong>
+
+                                <br/>
+
+                                First column:
+
+                                <strong>
+                                    Name
+                                </strong>
+
+                                <br/>
+
+                                Second column:
+
+                                <strong>
+                                    Mobile No
+                                </strong>
+
+                                <br/>
+
+                                After that, you can add any number
+                                of additional columns.
+
+                                <br/>
+                                <br/>
+
+                                Example:
+
+                                <br/>
+
+                                <code>
+                                    Name,Mobile No,Event Date,Venue
+                                </code>
+
+                                <br/>
+
+                                <code>
+                                    Rahul Patel,9876543210,29 December 2026,Grand Palace
+                                </code>
+
+                                <br/>
+
+                                <code>
+                                    Priya Shah,9876543211,30 December 2026,Royal Hall
+                                </code>
+
+                                <br/>
+                                <br/>
+
+                                Additional CSV columns can be used
+                                in messages and personalized PDFs.
+
+                            </div>
+
+                        </page>
+
+
+                        <!-- =================================================
+                             ATTACHMENT
+                             ================================================= -->
+
+                        <page string="Attachment">
+
+                            <group>
+
+                                <field
+                                    name="attachment_id"
+                                />
+
+                            </group>
+                            <group>
+                                <!-- <button
+                                    name="action_preview_pdf"
+                                    type="object"
+                                    string="Preview PDF"
+                                    class="btn-secondary"
+                                    icon="fa-eye"
+                                    invisible="not attachment_id"
+                                /> -->
+                            </group>
+
+
+                            <div
+                                class="alert alert-info"
+                                role="alert"
+                            >
+
+                                <strong>
+                                    PDF Personalization
+                                </strong>
+
+                                <br/>
+
+                                Upload your normal PDF attachment here.
+
+                                <br/>
+
+                                If
+                                <strong>
+                                    Name in PDF
+                                </strong>
+                                is disabled, the original PDF
+                                will be sent unchanged.
+
+                                <br/>
+
+                                If
+                                <strong>
+                                    Name in PDF
+                                </strong>
+                                is enabled, CSV values will be used
+                                to replace supported placeholders
+                                throughout the PDF.
+
+                                <br/>
+                                <br/>
+
+                                This works with PDFs containing
+                                one or multiple pages.
+
+                            </div>
+
+
+
+                        </page>
+
+
+                        <!-- =================================================
+                             DAILY SENDING DASHBOARD
+                             ================================================= -->
+
+                        <page string="Daily Dashboard">
+                            <group string="Today's Activity">
+                                <group>
+                                    <field name="today_sent_count" readonly="1"/>
+                                    <field name="today_failed_count" readonly="1"/>
+                                </group>
+                                <group>
+                                    <field name="today_batch_count" readonly="1"/>
+                                    <field name="sent_count" readonly="1"/>
+                                </group>
+                            </group>
+                            <div class="alert alert-info" role="alert">
+                                Today's totals are calculated from message attempt history. Open a batch to inspect each guest,
+                                the exact message text, personalization settings, attachment filename and send result.
+                            </div>
+                            <field name="batch_ids">
+                                <list create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="scheduled_datetime"/>
+                                    <field name="total_count"/>
+                                    <field name="sent_count"/>
+                                    <field name="failed_count"/>
+                                    <field name="pending_count"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state in ('scheduled', 'sending', 'paused')"
+                                           decoration-danger="state == 'failed'"/>
+                                </list>
+                            </field>
+                        </page>
+
+
+                        <!-- =================================================
+                             SENDING BATCHES
+                             ================================================= -->
+
+                        <page string="Sending Batches">
+
+                            <div class="alert alert-info" role="alert">
+                                Create as many independent batches as required. Each batch has its own recipients and schedule.
+                                Only untouched batches can be deleted; batches with message history remain available for audit.
+                            </div>
+
+                            <field name="batch_ids">
+                                <list create="0" delete="0">
+                                    <field name="name"/>
+                                    <field name="scheduled_datetime"/>
+                                    <field name="whatsapp_account_id"/>
+                                    <field name="total_count" readonly="1"/>
+                                    <field name="sent_count" readonly="1"/>
+                                    <field name="failed_count" readonly="1"/>
+                                    <field name="pending_count" readonly="1"/>
+                                    <field name="started_at" readonly="1"/>
+                                    <field name="completed_at" readonly="1"/>
+                                    <field name="state" widget="badge"
+                                           decoration-success="state == 'done'"
+                                           decoration-warning="state in ('scheduled', 'sending')"
+                                           decoration-danger="state == 'failed'"/>
+                                    <button name="action_delete_batch" type="object" string="Delete"
+                                            icon="fa-trash"
+                                            confirm="Delete this batch? Only batches with no sending history can be deleted."
+                                            invisible="state not in ('draft', 'scheduled')"/>
+                                </list>
+                            </field>
+                        </page>
+
+
+                        <!-- =================================================
+                             RECIPIENTS
+                             ================================================= -->
+
+                        <page string="Recipients">
+
+                            <div class="alert alert-info" role="alert">
+                                Select multiple guest rows using the list checkboxes, then use the list's Actions menu to edit
+                                personalization fields in bulk. Personalization fields are editable only while a guest is pending.
+                            </div>
+
+                            <field
+                                name="recipient_ids"
+                                domain="['|', ('invizia_selected', '=', True), ('campaign_id.invizia_event_id', '=', False)]"
+                            >
+
+                                <list
+                                    editable="bottom"
+                                    multi_edit="1"
+                                >
+
+                                    <field name="name"/>
+
+                                    <field name="phone"/>
+                                    <field name="invizia_selected" optional="show" readonly="1"/>
+                                    <field name="invizia_invitation_type" optional="show" readonly="status != 'pending'"/>
+                                    <field name="invizia_invitation_date" optional="show" readonly="status != 'pending'"/>
+                                    <field name="dynamic_data" optional="hide"/>
+
+                                    <field name="batch_id"
+                                           domain="[('campaign_id', '=', parent.id)]"/>
+
+
+                                    <!-- Message personalization -->
+
+                                    <field
+                                        name="use_name_in_message"
+                                        readonly="status != 'pending'"
+                                    />
+
+
+                                    <!-- PDF personalization -->
+
+                                    <field
+                                        name="use_name_in_pdf"
+                                        readonly="status != 'pending'"
+                                    />
+
+
+                                    <!-- PDF filename personalization -->
+
+                                    <field
+                                        name="use_name_as_filename"
+                                        readonly="status != 'pending'"
+                                    />
+
+
+                                    <!-- Dynamic CSV data -->
+
+                                    <field
+                                        name="dynamic_data"
+                                        widget="text"
+                                    />
+
+                                    <!-- Final personalized message -->
+
+                                    <field
+                                        name="personalized_message"
+                                        widget="text"
+                                    />
+                                    <field name="sent_attachment_filename" optional="show"/>
+
+                                    <!-- Sending status -->
+
+                                    <field
+                                        name="status"
+                                        widget="badge"
+                                        decoration-warning="status == 'sending'"
+                                        decoration-success="status == 'sent'"
+                                        decoration-danger="status == 'failed'"
+                                    />
+                                    <field name="sent_at"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+
+    <!-- =========================================================
+         CAMPAIGN ACTION
+         ========================================================= -->
+
+    <record id="action_whatsapp_campaigns" model="ir.actions.act_window">
+
+        <field name="name">Campaigns</field>
+
+        <field name="res_model">whatsapp.automation.campaign</field>
+
+        <field name="view_mode">list,form</field>
+
+    </record>
+
+
+    <!-- =========================================================
+         CAMPAIGN MENU
+         ========================================================= -->
+
+    <menuitem
+        id="menu_whatsapp_campaigns"
+        name="Campaigns"
+        parent="menu_whatsapp_automation_root"
+        action="action_whatsapp_campaigns"
+        sequence="20"
+    />
+
+</odoo>

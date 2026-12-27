@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="action_invizia_cost_analytics" model="ir.actions.client">
+        <field name="name">Invizia Cost Analytics</field>
+        <field name="tag">invizia_cost_analytics</field>
+    </record>
+
+    <menuitem
+        id="menu_invizia_cost_analytics"
+        name="Cost Analytics"
+        parent="menu_whatsapp_automation_root"
+        action="action_invizia_cost_analytics"
+        sequence="25"
+        groups="base.group_system"
+    />
+</odoo>

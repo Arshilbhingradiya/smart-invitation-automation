@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="whatsapp_automation.InviziaCostAnalytics" owl="1">
+        <div class="o_invizia_analytics">
+            <div class="invizia-dashboard-header">
+                <div>
+                    <div class="invizia-eyebrow">INVIZIA • BUSINESS INTELLIGENCE</div>
+                    <h1>Cost Analytics</h1>
+                    <p>Campaign performance and estimated service usage in one place.</p>
+                </div>
+                <div class="invizia-live-status">
+                    <span t-att-class="'invizia-live-dot' + (state.refreshing ? ' is-refreshing' : '')"/>
+                    <span>Live updates</span>
+                    <small>Last sync: <t t-esc="updatedLabel"/></small>
+                    <button class="btn btn-light btn-sm" t-on-click="loadDashboard" title="Refresh dashboard" t-att-disabled="state.refreshing">
+                        <i t-att-class="state.refreshing ? 'fa fa-refresh fa-spin' : 'fa fa-refresh'"/> Refresh
+                    </button>
+                </div>
+            </div>
+
+            <div t-if="state.error" class="alert alert-warning" role="alert">
+                <t t-esc="state.error"/>
+            </div>
+
+            <div class="invizia-analytics-toolbar">
+                <div>
+                    <strong>Business overview</strong>
+                    <small>Figures are based on <t t-esc="periodLabel"/>.</small>
+                </div>
+                <div class="invizia-period-filter" role="group" aria-label="Analytics date range">
+                    <button t-att-class="state.period === 'all' ? 'is-active' : ''" t-on-click="setPeriodAll">All time</button>
+                    <button t-att-class="state.period === '90' ? 'is-active' : ''" t-on-click="setPeriod90">90 days</button>
+                    <button t-att-class="state.period === '30' ? 'is-active' : ''" t-on-click="setPeriod30">30 days</button>
+                </div>
+            </div>
+
+            <div class="invizia-kpi-grid">
+                <button type="button" class="invizia-kpi invizia-kpi-primary invizia-kpi-clickable" t-on-click="openCampaigns" title="Open campaign cost details">
+                    <div class="invizia-kpi-top"><span>Estimated total cost</span><i class="fa fa-line-chart"/></div>
+                    <div class="invizia-kpi-value"><t t-esc="currencyTotal"/></div>
+                    <div class="invizia-kpi-note">Click to view campaign-wise cost details</div>
+                    <span class="invizia-kpi-link">View breakdown <i class="fa fa-arrow-right"/></span>
+                </button>
+                <button type="button" class="invizia-kpi invizia-kpi-clickable" t-on-click="openCampaigns" title="Open campaign message details">
+                    <div class="invizia-kpi-top"><span>Invitations sent</span><i class="fa fa-paper-plane-o"/></div>
+                    <div class="invizia-kpi-value"><t t-esc="totalSent.toLocaleString()"/></div>
+                    <div class="invizia-kpi-note">Successful sends · <t t-esc="totalFailed.toLocaleString()"/> failed · <t t-esc="totalPending.toLocaleString()"/> pending</div>
+                    <span class="invizia-kpi-link">View campaigns <i class="fa fa-arrow-right"/></span>
+                </button>
+                <button type="button" class="invizia-kpi invizia-kpi-clickable" t-on-click="openCustomers" title="Open customers with Invizia activity">
+                    <div class="invizia-kpi-top"><span>Customers with activity</span><i class="fa fa-users"/></div>
+                    <div class="invizia-kpi-value"><t t-esc="customerIds.length"/></div>
+                    <div class="invizia-kpi-note">Unique customers linked to campaigns or accounts</div>
+                    <span class="invizia-kpi-link">View customers <i class="fa fa-arrow-right"/></span>
+                </button>
+                <button type="button" class="invizia-kpi invizia-kpi-clickable" t-on-click="openAccounts" title="Open WhatsApp account details">
+                    <div class="invizia-kpi-top"><span>Connected accounts</span><i class="fa fa-link"/></div>
+                    <div class="invizia-kpi-value"><t t-esc="connectedAccounts"/> <small>/ <t t-esc="state.accounts.length"/></small></div>
+                    <div class="invizia-kpi-note">WhatsApp sessions connected</div>
+                    <span class="invizia-kpi-link">View all accounts <i class="fa fa-arrow-right"/></span>
+                </button>
+            </div>
+
+            <section class="invizia-panel invizia-overview-panel">
+                <div class="invizia-panel-heading">
+                    <div>
+                        <h3>Quick insights</h3>
+                        <p>Use the summary cards above to open detailed records without crowding this dashboard.</p>
+                    </div>
+                    <span class="invizia-pill"><t t-esc="visibleCampaigns.length"/> campaigns in range</span>
+                </div>
+                <div class="invizia-insight-grid">
+                    <div class="invizia-insight-item">
+                        <span class="invizia-insight-icon"><i class="fa fa-bullhorn"/></span>
+                        <div><strong><t t-esc="activeCampaigns"/></strong><small>Campaigns currently sending</small></div>
+                    </div>
+                    <div class="invizia-insight-item">
+                        <span class="invizia-insight-icon is-green"><i class="fa fa-check-circle"/></span>
+                        <div><strong><t t-esc="totalSent.toLocaleString()"/></strong><small>Successful invitations</small></div>
+                    </div>
+                    <div class="invizia-insight-item">
+                        <span class="invizia-insight-icon is-amber"><i class="fa fa-clock-o"/></span>
+                        <div><strong><t t-esc="totalPending.toLocaleString()"/></strong><small>Invitations pending</small></div>
+                    </div>
+                    <div class="invizia-insight-item">
+                        <span class="invizia-insight-icon is-red"><i class="fa fa-exclamation-circle"/></span>
+                        <div><strong><t t-esc="totalFailed.toLocaleString()"/></strong><small>Failed invitations</small></div>
+                    </div>
+                </div>
+                <div t-if="state.loading" class="invizia-empty">Loading live analytics…</div>
+                <div t-elif="!state.campaigns.length and !state.accounts.length" class="invizia-empty">No campaign or WhatsApp account activity found yet.</div>
+            </section>
+
+            <div class="invizia-footer-note">
+                <i class="fa fa-lock"/> Private administrator dashboard
+                <span>•</span>
+                Estimated Invizia service usage — not a WhatsApp or Meta invoice
+                <span>•</span>
+                Internal estimate only
+            </div>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,222 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <!-- ===================================================== -->
+    <!-- ACCOUNT LIST VIEW -->
+    <!-- ===================================================== -->
+
+    <record id="view_whatsapp_account_list" model="ir.ui.view">
+
+        <field name="name">whatsapp.automation.account.list</field>
+        <field name="model">whatsapp.automation.account</field>
+        <field name="arch" type="xml">
+
+            <list>
+
+                <field name="name"/>
+
+                <field name="partner_id"/>
+
+                <field name="phone"/>
+
+                <field name="status"
+                       widget="badge"/>
+
+                <field name="active"/>
+
+                <field name="last_connected_at"/>
+
+            </list>
+
+        </field>
+
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- ACCOUNT FORM VIEW -->
+    <!-- ===================================================== -->
+
+    <record id="view_whatsapp_account_form" model="ir.ui.view">
+
+        <field name="name">whatsapp.automation.account.form</field>
+
+        <field name="model">whatsapp.automation.account</field>
+
+        <field name="arch" type="xml">
+
+            <form>
+
+                <!-- =============================== -->
+                <!-- BUTTONS -->
+                <!-- =============================== -->
+
+                <header>
+
+                    <button
+                        name="action_connect"
+                        type="object"
+                        string="Connect WhatsApp"
+                        class="oe_highlight"
+                        invisible="status == 'connected'"
+                    />
+
+                    <button
+                        name="action_disconnect"
+                        type="object"
+                        string="Disconnect"
+                        invisible="status != 'connected'"
+                    />
+
+                    <button
+                        name="action_refresh_status"
+                        type="object"
+                        string="Refresh Status"
+                    />
+
+                    <field
+                        name="status"
+                        widget="statusbar"
+                        statusbar_visible="disconnected,connecting,connected"
+                    />
+
+                </header>
+
+
+                <!-- =============================== -->
+                <!-- MAIN CONTENT -->
+                <!-- =============================== -->
+
+                <sheet>
+
+                    <div class="oe_title">
+
+                        <label for="name"/>
+
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+
+                    </div>
+
+
+                    <group>
+
+                        <!-- LEFT SIDE -->
+
+                        <group>
+
+                            <field name="partner_id"/>
+
+                            <field name="phone"/>
+
+                            <field name="active"/>
+
+                        </group>
+
+
+                        <!-- RIGHT SIDE -->
+
+                        <group>
+
+                            <field name="status"/>
+
+                            <field name="last_connected_at"/>
+
+                            <field name="session_id"
+                                   readonly="1"/>
+
+                        </group>
+
+                    </group>
+
+
+                    <!-- =============================== -->
+                    <!-- WORKER SETTINGS -->
+                    <!-- =============================== -->
+
+                    <group string="WhatsApp Worker">
+
+                        <field name="worker_url"/>
+
+                    </group>
+
+
+                    <!-- =============================== -->
+                    <!-- INFORMATION -->
+                    <!-- =============================== -->
+
+                    <div class="alert alert-info"
+                         role="alert">
+
+                        <strong>
+                            How to connect:
+                        </strong>
+
+                        <br/>
+
+                        Click
+                        <strong>Connect WhatsApp</strong>.
+
+                        <br/>
+
+                        A WhatsApp Web session will open
+                        in the WhatsApp Worker.
+
+                        <br/>
+
+                        Scan the QR code using
+                        WhatsApp → Linked Devices.
+
+                        <br/>
+
+                        After scanning, click
+                        <strong>Refresh Status</strong>.
+
+                    </div>
+
+                </sheet>
+
+            </form>
+
+        </field>
+
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- ACTION -->
+    <!-- ===================================================== -->
+
+    <record id="action_whatsapp_accounts" model="ir.actions.act_window">
+
+        <field name="name">WhatsApp Accounts</field>
+
+        <field name="res_model">whatsapp.automation.account</field>
+
+        <field name="view_mode">list,form</field>
+
+    </record>
+
+
+    <!-- ===================================================== -->
+    <!-- MENUS -->
+    <!-- ===================================================== -->
+
+    <menuitem
+        id="menu_whatsapp_automation_root"
+        name="INVIZIA"
+        sequence="10"
+    />
+
+
+    <menuitem
+        id="menu_whatsapp_accounts"
+        name="WhatsApp Accounts"
+        parent="menu_whatsapp_automation_root"
+        action="action_whatsapp_accounts"
+        sequence="10"
+    />
+
+</odoo>

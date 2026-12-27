@@ -1,0 +1,256 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<odoo>
+
+    <!--
+        WhatsApp Campaign Recipient Report
+
+        This report generates a PDF containing all recipients
+        belonging to the selected WhatsApp campaign.
+    -->
+
+    <template id="whatsapp_campaign_report_template">
+
+        <t t-call="web.html_container">
+
+            <t t-foreach="docs" t-as="campaign">
+
+                <t t-call="web.external_layout">
+
+                    <div class="page">
+
+                        <!-- Report title -->
+                        <h2 style="text-align: center;">
+                            WhatsApp Campaign Report
+                        </h2>
+
+                        <!-- Campaign information -->
+                        <div style="margin-bottom: 20px;">
+
+                            <p>
+                                <strong>Campaign:</strong>
+                                <span t-field="campaign.name"/>
+                            </p>
+
+                            <p>
+                                <strong>Customer:</strong>
+                                <span t-field="campaign.partner_id"/>
+                            </p>
+
+                            <p>
+                                <strong>Total Recipients:</strong>
+                                <span t-esc="len(campaign.recipient_ids.filtered(lambda r: (not campaign.invizia_event_id) or r.invizia_selected))"/>
+                            </p>
+
+                            <p>
+                                <strong>Generated On:</strong>
+                                <span t-esc="context_timestamp(
+                                    datetime.datetime.now()
+                                ).strftime('%d/%m/%Y %I:%M %p')"/>
+                            </p>
+
+                        </div>
+
+                        <!-- Summary -->
+                        <table class="table table-sm"
+                               style="width: 100%; margin-bottom: 20px;">
+
+                            <thead>
+                                <tr>
+                                    <th>Total</th>
+                                    <th>Sent</th>
+                                    <th>Pending</th>
+                                    <th>Failed</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                <tr>
+                                    <td>
+                                        <span t-esc="campaign.total_recipients"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-esc="campaign.sent_count"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-esc="campaign.pending_count"/>
+                                    </td>
+
+                                    <td>
+                                        <span t-esc="campaign.failed_count"/>
+                                    </td>
+                                </tr>
+
+                            </tbody>
+
+                        </table>
+
+                        <!-- Sending batch summary -->
+                        <t t-if="campaign.batch_ids">
+                            <h3>Day-wise Sending Summary</h3>
+                            <table class="table table-sm table-bordered"
+                                   style="width: 100%; margin-bottom: 20px;">
+                                <thead>
+                                    <tr>
+                                        <th>Sending Date &amp; Time</th>
+                                        <th>Total Guests</th>
+                                        <th>Sent</th>
+                                        <th>Failed</th>
+                                        <th>Pending</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="campaign.batch_ids" t-as="batch">
+                                        <tr>
+                                            <td><span t-esc="context_timestamp(batch.started_at or batch.scheduled_datetime).strftime('%d/%m/%Y %I:%M %p') if (batch.started_at or batch.scheduled_datetime) else '-'"/></td>
+                                            <td><span t-esc="batch.total_count"/></td>
+                                            <td><span t-esc="batch.sent_count"/></td>
+                                            <td><span t-esc="batch.failed_count"/></td>
+                                            <td><span t-esc="batch.pending_count"/></td>
+                                            <td><span t-esc="batch.state"/></td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+
+                        <!-- Recipient table -->
+                        <table class="table table-sm table-bordered"
+                               style="width: 100%; table-layout: fixed;">
+
+                            <thead>
+
+                                <tr>
+                                    <th style="width: 30%;">
+                                        Guest Name
+                                    </th>
+
+                                    <th style="width: 25%;">
+                                        Mobile Number
+                                    </th>
+
+                                    <th style="width: 15%;">
+                                        Date
+                                    </th>
+
+                                    <th style="width: 15%;">
+                                        Time
+                                    </th>
+
+                                    <th style="width: 15%;">
+                                        Status
+                                    </th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                <t t-foreach="campaign.recipient_ids.filtered(lambda r: (not campaign.invizia_event_id) or r.invizia_selected)"
+                                   t-as="recipient">
+
+                                    <tr>
+
+                                        <!-- Guest name -->
+                                        <td style="white-space: normal; overflow-wrap: anywhere; word-break: break-word;">
+                                            <span t-esc="recipient.name or '-'"/>
+                                        </td>
+
+                                        <!-- Mobile number -->
+                                        <td>
+                                            <span t-esc="
+                                                recipient.phone or '-'
+                                            "/>
+                                        </td>
+
+                                        <!-- Sent date -->
+                                        <td>
+
+                                            <t t-if="recipient.sent_at or (recipient.status == 'failed' and recipient.last_attempt_at)">
+                                                <span t-esc="context_timestamp(recipient.sent_at or recipient.last_attempt_at).strftime('%d/%m/%Y')"/>
+
+                                            </t>
+
+                                            <t t-else="">
+                                                -
+                                            </t>
+
+                                        </td>
+
+                                        <!-- Sent time -->
+                                        <td>
+
+                                            <t t-if="recipient.sent_at or (recipient.status == 'failed' and recipient.last_attempt_at)">
+                                                <span t-esc="context_timestamp(recipient.sent_at or recipient.last_attempt_at).strftime('%I:%M %p')"/>
+
+                                            </t>
+
+                                            <t t-else="">
+                                                -
+                                            </t>
+
+                                        </td>
+
+                                        <!-- Status -->
+                                        <td>
+
+                                            <t t-if="
+                                                recipient.status == 'sent'
+                                            ">
+                                                Sent
+                                            </t>
+
+                                            <t t-elif="
+                                                recipient.status == 'failed'
+                                            ">
+                                                Failed
+                                            </t>
+
+                                            <t t-else="">
+                                                Pending
+                                            </t>
+
+                                        </td>
+
+                                    </tr>
+
+                                </t>
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </t>
+
+            </t>
+
+        </t>
+
+    </template>
+
+
+    <!--
+        Report action.
+
+        This allows Odoo to generate the PDF report
+        directly from a WhatsApp Campaign record.
+    -->
+
+    <record id="action_whatsapp_campaign_report" model="ir.actions.report">
+        <field name="name">WhatsApp Campaign Report</field>
+        <field name="model">whatsapp.automation.campaign</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">whatsapp_automation.whatsapp_campaign_report_template</field>
+        <field name="report_file">whatsapp_automation.whatsapp_campaign_report_template</field>
+        <field name="binding_model_id" ref="model_whatsapp_automation_campaign"/>
+        <field name="binding_type">report</field>
+        <field name="print_report_name">'WhatsApp Campaign - %s' % (object.name)</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_whatsapp_campaign_batch_list" model="ir.ui.view">
+        <field name="name">whatsapp.automation.batch.list</field>
+        <field name="model">whatsapp.automation.batch</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="campaign_id"/>
+                <field name="scheduled_datetime"/>
+                <field name="total_count"/>
+                <field name="sent_count"/>
+                <field name="failed_count"/>
+                <field name="pending_count"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_whatsapp_campaign_batch_form" model="ir.ui.view">
+        <field name="name">whatsapp.automation.batch.form</field>
+        <field name="model">whatsapp.automation.batch</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_stop_batch" type="object" string="Stop Campaign"
+                            class="btn-secondary" icon="fa-stop"
+                            confirm="Stop this batch? Messages already dispatched may still complete."
+                            invisible="state != 'sending'"/>
+                    <button name="action_resume_batch" type="object" string="Resume Sending"
+                            class="oe_highlight" icon="fa-play"
+                            invisible="state != 'paused'"/>
+                    <button name="action_retry_failed" type="object" string="Retry Failed"
+                            class="btn-secondary" icon="fa-refresh"
+                            invisible="failed_count == 0 or state in ('sending', 'paused', 'scheduled')"/>
+                    <button name="action_delete_batch" type="object" string="Delete Unsent Batch"
+                            class="btn-secondary" icon="fa-trash"
+                            confirm="Delete this batch? It must not have any message attempt history."
+                            invisible="state not in ('draft', 'scheduled')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,scheduled,sending,done,failed,paused"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="campaign_id" readonly="1"/>
+                            <field name="scheduled_datetime"/>
+                            <field name="whatsapp_account_id"/>
+                        </group>
+                        <group string="Batch Summary">
+                            <field name="total_count" readonly="1"/>
+                            <field name="sent_count" readonly="1"/>
+                            <field name="failed_count" readonly="1"/>
+                            <field name="pending_count" readonly="1"/>
+                            <field name="sending_count" readonly="1"/>
+                            <field name="started_at" readonly="1"/>
+                            <field name="completed_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Guests">
+                            <div class="alert alert-info" role="alert">
+                                Select multiple pending guests using the row checkboxes to apply personalization changes in bulk.
+                                Sending and already sent guests cannot be edited.
+                            </div>
+                            <field name="recipient_ids">
+                                <list create="0" delete="0" multi_edit="1">
+                                    <field name="name"/>
+                                    <field name="phone"/>
+                                    <field name="use_name_in_message" readonly="status != 'pending' or parent.state in ('sending', 'paused', 'done')"/>
+                                    <field name="use_name_in_pdf" readonly="status != 'pending' or parent.state in ('sending', 'paused', 'done')"/>
+                                    <field name="use_name_as_filename" readonly="status != 'pending' or parent.state in ('sending', 'paused', 'done')"/>
+                                    <field name="personalized_message"/>
+                                    <field name="sent_attachment_filename"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="sent_at"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Message History">
+                            <field name="message_ids" readonly="1">
+                                <list create="0" delete="0">
+                                    <field name="sent_at"/>
+                                    <field name="recipient_id"/>
+                                    <field name="phone"/>
+                                    <field name="attempt_number"/>
+                                    <field name="message"/>
+                                    <field name="use_name_in_message"/>
+                                    <field name="use_name_in_pdf"/>
+                                    <field name="use_name_as_filename"/>
+                                    <field name="attachment_id"/>
+                                    <field name="attachment_filename"/>
+                                    <field name="status" widget="badge"/>
+                                    <field name="error_message"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+</odoo>

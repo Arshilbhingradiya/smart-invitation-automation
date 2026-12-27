@@ -1,0 +1,11 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_whatsapp_automation_account,access.whatsapp.automation.account,model_whatsapp_automation_account,,1,1,1,1
+access_whatsapp_automation_campaign,access.whatsapp.automation.campaign,model_whatsapp_automation_campaign,,1,1,1,1
+access_whatsapp_automation_campaign_recipient,access.whatsapp.automation.campaign.recipient,model_whatsapp_automation_campaign_recipient,,1,1,1,1
+access_whatsapp_automation_message,access.whatsapp.automation.message,model_whatsapp_automation_message,,1,1,1,1
+access_whatsapp_automation_batch,access.whatsapp.automation.batch,model_whatsapp_automation_batch,,1,1,1,1
+access_whatsapp_automation_batch_wizard,access.whatsapp.automation.batch.wizard,model_whatsapp_automation_batch_wizard,base.group_user,1,1,1,1
+access_invizia_crm_event_user,access.invizia.crm.event.user,model_invizia_crm_event,base.group_user,1,1,1,1
+access_invizia_crm_guest_user,access.invizia.crm.guest.user,model_invizia_crm_guest,base.group_user,1,1,1,1
+access_invizia_master_guest_import_wizard_user,access.invizia.master.guest.import.wizard.user,model_invizia_crm_master_guest_import_wizard,base.group_user,1,1,1,1
+access_invizia_campaign_guest_select_wizard_user,access.invizia.campaign.guest.select.wizard.user,model_invizia_crm_campaign_guest_select_wizard,base.group_user,1,1,1,1

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<odoo>
+
+    <record id="view_whatsapp_message_list" model="ir.ui.view">
+        <field name="name">whatsapp.automation.message.list</field>
+        <field name="model">whatsapp.automation.message</field>
+        <field name="arch" type="xml">
+
+            <list>
+
+                <field name="campaign_id"/>
+                <field name="batch_id"/>
+                <field name="attempt_number"/>
+                <field name="account_id"/>
+                <field name="phone"/>
+                <field name="attachment_filename"/>
+                <field name="use_name_in_message"/>
+                <field name="use_name_in_pdf"/>
+                <field name="use_name_as_filename"/>
+                <field name="status"/>
+                <field name="sent_at"/>
+
+            </list>
+
+        </field>
+    </record>
+
+
+    <record id="view_whatsapp_message_form" model="ir.ui.view">
+        <field name="name">whatsapp.automation.message.form</field>
+        <field name="model">whatsapp.automation.message</field>
+        <field name="arch" type="xml">
+
+            <form>
+
+                <sheet>
+
+                    <group>
+
+                        <field name="campaign_id"/>
+                        <field name="batch_id"/>
+                        <field name="recipient_id"/>
+                        <field name="attempt_number"/>
+                        <field name="account_id"/>
+                        <field name="phone"/>
+                        <field name="attachment_id"/>
+                        <field name="attachment_filename"/>
+                        <field name="use_name_in_message"/>
+                        <field name="use_name_in_pdf"/>
+                        <field name="use_name_as_filename"/>
+                        <field name="status"/>
+                        <field name="sent_at"/>
+
+                    </group>
+
+                    <group string="Message">
+
+                        <field name="message"/>
+
+                    </group>
+
+                    <group string="Error">
+
+                        <field name="error_message"/>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+
+    <record id="action_whatsapp_messages" model="ir.actions.act_window">
+        <field name="name">Message History</field>
+        <field name="res_model">whatsapp.automation.message</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+    <menuitem
+        id="menu_whatsapp_messages"
+        name="Message History"
+        parent="menu_whatsapp_automation_root"
+        action="action_whatsapp_messages"
+        sequence="30"
+    />
+
+</odoo>
